@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CA Sales Tax Exemption — Purchase Qualifier</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: #f4f3ef;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 32px 16px 48px;
+    color: #1a1a18;
+  }
+  .page-header {
+    width: 100%;
+    max-width: 660px;
+    margin-bottom: 24px;
+  }
+  .page-header h1 {
+    font-size: 18px;
+    font-weight: 600;
+    color: #1F2D3D;
+    margin-bottom: 4px;
+  }
+  .page-header p {
+    font-size: 12px;
+    color: #888780;
+  }
+  .page-header a { color: #378ADD; text-decoration: none; }
+  .card {
+    background: #ffffff;
+    border: 1px solid #e0ddd6;
+    border-radius: 14px;
+    padding: 28px;
+    width: 100%;
+    max-width: 660px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  }
+  .tool-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: #888780;
+    margin-bottom: 18px;
+  }
+  .progress-bar {
+    height: 3px;
+    background: #e8e6e0;
+    border-radius: 2px;
+    margin-bottom: 20px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 3px;
+    border-radius: 2px;
+    background: #1D9E75;
+    transition: width .35s ease, background .35s ease;
+  }
+  .trail {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-bottom: 16px;
+    min-height: 20px;
+  }
+  .crumb {
+    background: #f4f3ef;
+    border-radius: 20px;
+    padding: 2px 10px;
+    font-size: 11px;
+    color: #5F5E5A;
+  }
+  .crumb b { font-weight: 600; color: #1a1a18; }
+  .question {
+    font-size: 16px;
+    font-weight: 600;
+    color: #1F2D3D;
+    margin-bottom: 10px;
+    line-height: 1.5;
+  }
+  .note {
+    font-size: 12px;
+    color: #5F5E5A;
+    line-height: 1.65;
+    padding: 10px 13px;
+    background: #f9f8f5;
+    border-radius: 6px;
+    border-left: 2.5px solid #d3d1c7;
+    margin-bottom: 22px;
+  }
+  .note strong { color: #1F2D3D; font-weight: 600; }
+  .btn-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 6px;
+  }
+  .btn {
+    padding: 10px 28px;
+    border-radius: 8px;
+    border: 1.5px solid #d3d1c7;
+    background: #ffffff;
+    color: #1a1a18;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .12s, border-color .12s;
+    font-family: inherit;
+  }
+  .btn:hover { border-color: #888780; background: #f9f8f5; }
+  .btn.yes { border-color: #1D9E75; color: #085041; }
+  .btn.yes:hover { background: #e1f5ee; }
+  .btn.no  { border-color: #E24B4A; color: #791F1F; }
+  .btn.no:hover  { background: #fddcdc; }
+  .back-btn {
+    background: none;
+    border: none;
+    color: #888780;
+    font-size: 12px;
+    cursor: pointer;
+    padding: 8px 0 0;
+    text-decoration: underline;
+    font-family: inherit;
+  }
+  .back-btn:hover { color: #444441; }
+  .restart-btn {
+    background: none;
+    border: 1px solid #d3d1c7;
+    border-radius: 6px;
+    color: #5F5E5A;
+    font-size: 12px;
+    cursor: pointer;
+    padding: 6px 14px;
+    margin-top: 12px;
+    display: inline-block;
+    font-family: inherit;
+  }
+  .restart-btn:hover { color: #1a1a18; border-color: #888780; }
+  /* Outcome boxes */
+  .outcome { border-radius: 12px; padding: 0 0 18px; overflow: hidden; margin-top: 2px; }
+  .outcome.exempt  { background: #e1f5ee; border: 1px solid #5DCAA5; }
+  .outcome.partial { background: #e6f1fb; border: 1px solid #85B7EB; }
+  .outcome.taxable { background: #f1efea; border: 1px solid #d3d1c7; }
+  .outcome-header {
+    padding: 14px 18px 12px;
+    margin-bottom: 14px;
+  }
+  .outcome.exempt  .outcome-header { background: #1D9E75; }
+  .outcome.partial .outcome-header { background: #378ADD; }
+  .outcome.taxable .outcome-header { background: #888780; }
+  .outcome-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: #ffffff;
+  }
+  .form-pill {
+    display: inline-block;
+    padding: 3px 12px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 700;
+    margin: 14px 18px 0;
+  }
+  .outcome.exempt  .form-pill { background: #1D9E75; color: #ffffff; }
+  .outcome.partial .form-pill { background: #378ADD; color: #ffffff; }
+  .detail-list { padding: 4px 18px 0; }
+  .detail-row {
+    font-size: 12.5px;
+    line-height: 1.65;
+    padding: 5px 0 5px 16px;
+    position: relative;
+    border-bottom: 1px solid rgba(0,0,0,0.06);
+  }
+  .detail-row:last-child { border-bottom: none; }
+  .detail-row::before { content: "·"; position: absolute; left: 4px; font-weight: 700; }
+  .outcome.exempt  .detail-row { color: #085041; }
+  .outcome.partial .detail-row { color: #0C447C; }
+  .outcome.taxable .detail-row { color: #444441; }
+  .actions { margin-top: 14px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  /* Footer */
+  .page-footer {
+    width: 100%;
+    max-width: 660px;
+    margin-top: 20px;
+    font-size: 11px;
+    color: #888780;
+    line-height: 1.6;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <h1>California Sales &amp; Use Tax — Purchase Exemption Qualifier</h1>
+  <p>Based on R&amp;TC §6364, §6377.1 · Reg. 1525.4, 1589, 1630 · CDTFA Annotation 400.0016 · Neros Technologies · Finance Ops</p>
+</div>
+
+<div class="card">
+  <div class="tool-label">Purchase exemption decision tool</div>
+  <div class="progress-bar"><div class="progress-fill" id="prog" style="width:5%"></div></div>
+  <div class="trail" id="trail"></div>
+  <div id="body"></div>
+</div>
+
+<div class="page-footer">
+  For internal reference only. Not legal or tax advice.<br>
+  Always consult a CA-licensed sales tax advisor before filing exemption claims or retroactive refund requests.
+</div>
+
+<script>
+const nodes = {
+  q1: {
+    q: "Is this purchase a container — box, carton, bag, twine, tape, pallet, sack, or wrapping material — intended to ship finished goods to customers?",
+    note: "<strong>Reg. 1589 definition:</strong> Containers include wrapping materials, bags, cans, twines, gummed tapes, barrels, boxes, cartons, sacks, pallets, and materials from which such containers are manufactured.",
+    yes: "q2", no: "q3", label: "Container / packaging", pct: 20
+  },
+  q2: {
+    q: "Will this container be sold together with (or as part of) the finished product to the customer — and is it nonreturnable (no deposit charged, not expected back)?",
+    note: "<strong>R&amp;TC §6364(a) + Reg. 1589(b)(1)(A):</strong> Nonreturnable containers sold without contents and resold with finished goods are fully exempt from CA sales and use tax. <strong>Important:</strong> Cushioning materials inside the box — bubble wrap, foam inserts, styrofoam pellets, dunnage — are taxable. You are the consumer of those materials per Annotation 400.0016.",
+    yes: "out_exempt", no: "out_taxable_pack", label: "Sold with product", pct: 55
+  },
+  q3: {
+    q: "Is this equipment, machinery, fixtures, software, or tooling intended for use on the production floor — including manufacturing, assembly, quality control, testing, or R&D activity?",
+    note: "Examples that qualify: ESD mats, ESD stools, adjustable workstations, test equipment, lab instruments, machine control software (perpetual license), CAD/CAM software. <strong>Does not include:</strong> general office furniture, admin equipment, SaaS subscriptions (generally not taxable in CA), or custom software.",
+    yes: "q4", no: "out_taxable_admin", label: "Production / R&D equipment", pct: 30
+  },
+  q4: {
+    q: "Does this item have a useful life of 1 year or more?",
+    note: "<strong>Reg. 1525.4(b)(9):</strong> The partial exemption explicitly excludes consumables with a useful life of less than 1 year — such as cleaning compounds, single-use gloves, cutting blades consumed in production, and similar supplies. Software must also have useful life ≥ 1 year.",
+    yes: "q5", no: "out_taxable_consumable", label: "Useful life ≥ 1 year", pct: 50
+  },
+  q5: {
+    q: "Will this item be used primarily — more than 50% of the time — in manufacturing, processing, fabricating, recycling, or R&D? (Not in administration, general management, or marketing)",
+    note: "<strong>R&amp;TC §6377.1 primary use test:</strong> Items used more than 50% in admin, management, or marketing do not qualify, even if occasionally used on the production floor. For gray-area items, document physical placement and % of qualifying use in writing.",
+    yes: "q6", no: "out_taxable_admin", label: "Primarily mfg / R&D use", pct: 70
+  },
+  q6: {
+    q: "Is your company primarily engaged in manufacturing (NAICS codes 3111–3399) or research & development (NAICS 541711 or 541712)?",
+    note: "<strong>Qualified person test under R&amp;TC §6377.1.</strong> Defense tech companies manufacturing drones or hardware typically qualify under NAICS 3812 (Search, Detection &amp; Navigation Equipment) which falls within 3111–3399. Confirm your primary NAICS code before claiming.",
+    yes: "out_partial", no: "out_taxable_naics", label: "Qualified NAICS code", pct: 90
+  },
+  out_exempt:          { outcome: "exempt" },
+  out_partial:         { outcome: "partial" },
+  out_taxable_pack:    { outcome: "taxable", reason: "pack" },
+  out_taxable_admin:   { outcome: "taxable", reason: "admin" },
+  out_taxable_consumable: { outcome: "taxable", reason: "consumable" },
+  out_taxable_naics:   { outcome: "taxable", reason: "naics" }
+};
+
+const outcomes = {
+  exempt: {
+    cls: "exempt", title: "✓  Fully tax exempt",
+    form: "CDTFA-230  (Resale Certificate)",
+    rows: [
+      "Legal basis: R&TC §6364(a) + Regulation 1589. Nonreturnable containers sold with finished goods are fully exempt from CA sales and use tax — both state and local portions.",
+      "Form to use: CDTFA-230 Resale Certificate — not the 230-M. You are purchasing containers for resale with your product.",
+      "Action (prospective): Provide a blanket CDTFA-230 to your packaging supplier (e.g. Uline) to cover all future qualifying container purchases.",
+      "Action (retroactive): Send CDTFA-230 to the vendor; vendor files CDTFA-101 with CDTFA on your behalf; vendor reimburses you. For self-reported use tax, file CDTFA-101 directly.",
+      "Reminder: Cushioning materials inside boxes (bubble wrap, foam, styrofoam) are taxable — exclude from exemption claim."
+    ]
+  },
+  partial: {
+    cls: "partial", title: "◑  Partially tax exempt",
+    form: "CDTFA-230-M",
+    rows: [
+      "Legal basis: R&TC §6377.1 + Regulation 1525.4. Qualified tangible personal property used primarily in manufacturing, processing, fabricating, or R&D.",
+      "Savings: 3.9375% reduction in state sales/use tax rate. Full local and district taxes still apply. Effective through June 30, 2030.",
+      "Software note: Only perpetual-license software that operates, controls, regulates, or maintains manufacturing machinery qualifies (Reg. 1525.4(b)(9), item 2). SaaS subscriptions are generally not taxable in CA, so the exemption is moot for those.",
+      "Action (prospective): Provide CDTFA-230-M to vendor at time of purchase. Blanket certificates accepted.",
+      "Action (retroactive — sales tax charged): Send CDTFA-230-M to vendor; vendor files CDTFA-101 on your behalf.",
+      "Action (retroactive — use tax self-reported): File CDTFA-101 directly with CDTFA. Include CDTFA-230-M and invoices.",
+      "Cap: $200M per qualified person per calendar year. Statute of limitations: 3 years from return due date or 6 months from overpayment."
+    ]
+  },
+  taxable: {
+    cls: "taxable", title: "✗  Not tax exempt — fully taxable",
+    form: null,
+    reasons: {
+      pack: "Cushioning and protective materials — bubble wrap, foam inserts, styrofoam pellets, dunnage — are taxable per CDTFA Annotation 400.0016. You are the consumer of these materials; they are not sold to your customer as part of the product. Full CA sales and use tax applies.",
+      admin: "Items used primarily in administration, general management, or marketing — or equipment not located on the production floor — do not qualify under either the container exemption (R&TC §6364) or the manufacturing partial exemption (R&TC §6377.1). Full tax applies.",
+      consumable: "Items with a useful life of less than 1 year are explicitly excluded from the manufacturing partial exemption under Regulation 1525.4(b)(9). Consumables such as cleaning compounds, single-use protective equipment, and short-life tooling are fully taxable.",
+      naics: "The R&TC §6377.1 partial exemption requires the purchasing entity to be primarily engaged in manufacturing (NAICS 3111–3399) or R&D (NAICS 541711 or 541712). If your primary NAICS code falls outside these ranges, the exemption does not apply regardless of how the equipment is used."
+    }
+  }
+};
+
+let history = [], current = "q1";
+
+function render() {
+  const node = nodes[current];
+  const trail = document.getElementById("trail");
+  const body = document.getElementById("body");
+  const prog = document.getElementById("prog");
+
+  trail.innerHTML = history.map(h => {
+    const n = nodes[h.node];
+    return n && n.label ? `<span class="crumb">${n.label}: <b>${h.ans}</b></span>` : "";
+  }).join("");
+
+  if (node.outcome) {
+    const o = outcomes[node.outcome];
+    prog.style.width = "100%";
+    prog.style.background = node.outcome === "exempt" ? "#1D9E75" : node.outcome === "partial" ? "#378ADD" : "#888780";
+
+    let detailHtml = "";
+    if (node.outcome === "taxable") {
+      const reason = o.reasons[node.reason] || o.reasons.admin;
+      detailHtml = `<div class="detail-row">${reason}</div>`;
+    } else {
+      detailHtml = o.rows.map(r => `<div class="detail-row">${r}</div>`).join("");
+    }
+
+    body.innerHTML = `
+      <div class="outcome ${o.cls}">
+        <div class="outcome-header"><div class="outcome-title">${o.title}</div></div>
+        ${o.form ? `<div class="form-pill">${o.form}</div>` : ""}
+        <div class="detail-list">${detailHtml}</div>
+      </div>
+      <div class="actions">
+        ${history.length ? `<button class="back-btn" onclick="goBack()">← Back</button>` : ""}
+        <button class="restart-btn" onclick="restart()">↺ Start over</button>
+      </div>
+    `;
+    return;
+  }
+
+  prog.style.background = "#1D9E75";
+  prog.style.width = (node.pct || 10) + "%";
+
+  body.innerHTML = `
+    <div class="question">${node.q}</div>
+    ${node.note ? `<div class="note">${node.note}</div>` : ""}
+    <div class="btn-row">
+      <button class="btn yes" onclick="answer('yes')">Yes</button>
+      <button class="btn no"  onclick="answer('no')">No</button>
+    </div>
+    <div class="actions">
+      ${history.length ? `<button class="back-btn" onclick="goBack()">← Back</button>` : ""}
+    </div>
+  `;
+}
+
+function answer(ans) {
+  const node = nodes[current];
+  history.push({ node: current, ans });
+  current = ans === "yes" ? node.yes : node.no;
+  render();
+}
+function goBack() {
+  if (!history.length) return;
+  current = history.pop().node;
+  render();
+}
+function restart() {
+  history = []; current = "q1";
+  render();
+}
+render();
+</script>
+</body>
+</html>
